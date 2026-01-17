@@ -1,0 +1,30 @@
+name: Build MiniRootFS
+on:
+  workflow_dispatch: # This allows me to run it manually with a button?
+
+jobs:
+  build-rootfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create MiniRootFS
+        run: |
+          # 1. Pull the image (using Alpine as an example)
+          podman pull alpine:latest
+          
+          # 2. Create a container from that image
+          CONTAINER_ID=$(podman create alpine:latest)
+          
+          # 3. Export the container to a tarball
+          podman export $CONTAINER_ID > alpine-minirootfs.tar
+          
+          # 4. Gzip it
+          gzip alpine-minirootfs.tar
+
+      - name: Upload the Result
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-rootfs
+          path: alpine-minirootfs.tar.gz
